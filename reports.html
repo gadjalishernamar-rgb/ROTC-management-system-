@@ -1,0 +1,718 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ROTC Reports | SuluSU</title>
+
+<style>
+:root {
+    --navy: #101d3a;
+    --navy2: #192b50;
+    --gold: #d9ad45;
+    --bg: #f3f5f9;
+    --white: #fff;
+    --text: #26334b;
+    --muted: #778197;
+    --border: #e2e6ee;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+}
+
+.sidebar {
+    width: 245px;
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    background: var(--navy);
+    color: white;
+    padding: 22px 15px;
+    overflow-y: auto;
+}
+
+.brand {
+    text-align: center;
+    padding: 10px 5px 25px;
+    border-bottom: 1px solid #344362;
+    margin-bottom: 22px;
+}
+
+.brand h2 {
+    color: var(--gold);
+    font-size: 20px;
+}
+
+.brand p {
+    color: #cbd2df;
+    font-size: 12px;
+    margin-top: 7px;
+}
+
+.menu a {
+    display: block;
+    color: #dce2ee;
+    text-decoration: none;
+    padding: 13px 14px;
+    border-radius: 8px;
+    margin-bottom: 7px;
+    font-size: 14px;
+}
+
+.menu a:hover,
+.menu a.active {
+    background: var(--gold);
+    color: var(--navy);
+    font-weight: bold;
+}
+
+.logout {
+    width: 100%;
+    margin-top: 25px;
+    padding: 12px;
+    background: transparent;
+    color: white;
+    border: 1px solid var(--gold);
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.main {
+    margin-left: 245px;
+    padding: 28px;
+}
+
+.header {
+    background: var(--navy);
+    color: white;
+    padding: 22px 25px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+}
+
+.header h1 {
+    color: var(--gold);
+    font-size: 24px;
+}
+
+.header p {
+    color: #dce2ee;
+    font-size: 13px;
+    margin-top: 7px;
+}
+
+.card {
+    background: white;
+    border-radius: 12px;
+    padding: 22px;
+    margin-bottom: 22px;
+    box-shadow: 0 3px 12px rgba(16,29,58,0.06);
+}
+
+.card h3 {
+    color: var(--navy);
+    margin-bottom: 18px;
+    font-size: 17px;
+}
+
+.filters {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 13px;
+}
+
+.field label {
+    display: block;
+    font-size: 12px;
+    font-weight: bold;
+    margin-bottom: 7px;
+    color: var(--muted);
+}
+
+.field input,
+.field select {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: white;
+    color: var(--text);
+    outline: none;
+}
+
+.field input:focus,
+.field select:focus {
+    border-color: var(--gold);
+}
+
+.actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 18px;
+}
+
+.btn {
+    padding: 11px 17px;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 13px;
+}
+
+.btn-gold {
+    background: var(--gold);
+    color: var(--navy);
+}
+
+.btn-navy {
+    background: var(--navy);
+    color: white;
+}
+
+.btn-light {
+    background: #e9edf4;
+    color: var(--navy);
+}
+
+.summary {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 13px;
+    margin-bottom: 22px;
+}
+
+.summary-card {
+    background: white;
+    padding: 18px;
+    border-radius: 10px;
+    border-left: 4px solid var(--gold);
+}
+
+.summary-card p {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.summary-card h2 {
+    margin-top: 8px;
+    color: var(--navy);
+    font-size: 25px;
+}
+
+.table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+th, td {
+    padding: 13px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+}
+
+th {
+    background: var(--navy);
+    color: white;
+}
+
+tr:hover td {
+    background: #f8f9fc;
+}
+
+.status {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.Present {
+    background: #d9f5e5;
+    color: #187744;
+}
+
+.Late {
+    background: #fff0c9;
+    color: #956300;
+}
+
+.Absent {
+    background: #ffe0e0;
+    color: #b52b2b;
+}
+
+.empty {
+    text-align: center;
+    padding: 25px;
+    color: var(--muted);
+}
+
+.report-heading {
+    text-align: center;
+    margin-bottom: 20px;
+    display: none;
+}
+
+.report-heading h2 {
+    color: var(--navy);
+    margin-bottom: 5px;
+}
+
+.report-heading p {
+    font-size: 12px;
+    color: #555;
+}
+
+.footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 25px;
+}
+
+@media(max-width: 850px) {
+    .sidebar {
+        width: 190px;
+    }
+
+    .main {
+        margin-left: 190px;
+        padding: 18px;
+    }
+
+    .filters {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .summary {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 600px) {
+    .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+    }
+
+    .menu {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 5px;
+    }
+
+    .menu a {
+        margin: 0;
+        font-size: 12px;
+    }
+
+    .main {
+        margin-left: 0;
+        padding: 14px;
+    }
+
+    .filters {
+        grid-template-columns: 1fr;
+    }
+
+    .summary {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media print {
+    .sidebar,
+    .filters-card,
+    .no-print,
+    .footer {
+        display: none !important;
+    }
+
+    .main {
+        margin: 0;
+        padding: 0;
+    }
+
+    body {
+        background: white;
+    }
+
+    .card,
+    .summary-card {
+        box-shadow: none;
+    }
+
+    .report-heading {
+        display: block;
+    }
+
+    th {
+        background: #ddd !important;
+        color: black !important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+    <div class="brand">
+        <h2>ROTC SYSTEM</h2>
+        <p>Sulu State University</p>
+    </div>
+
+    <nav class="menu">
+        <a href="index.html">Dashboard</a>
+        <a href="cadets.html">Cadet Management</a>
+        <a href="attendance.html">Attendance</a>
+        <a href="face-verification.html">Face Verification</a>
+        <a href="monthly-attendance.html">Monthly Attendance</a>
+        <a href="history.html">Attendance History</a>
+        <a href="reports.html" class="active">Reports</a>
+    </nav>
+
+    <button class="logout no-print" onclick="logout()">Logout</button>
+</aside>
+
+<main class="main">
+
+    <header class="header">
+        <h1>Attendance Reports</h1>
+        <p>Generate and print ROTC attendance summaries.</p>
+    </header>
+
+    <section class="card filters-card">
+        <h3>Report Filters</h3>
+
+        <div class="filters">
+            <div class="field">
+                <label>From Date</label>
+                <input type="date" id="fromDate" onchange="renderReport()">
+            </div>
+
+            <div class="field">
+                <label>To Date</label>
+                <input type="date" id="toDate" onchange="renderReport()">
+            </div>
+
+            <div class="field">
+                <label>Platoon</label>
+                <select id="platoonFilter" onchange="renderReport()">
+                    <option value="">All Platoons</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="actions">
+            <button class="btn btn-gold" onclick="renderReport()">
+                Generate Report
+            </button>
+
+            <button class="btn btn-light" onclick="resetFilters()">
+                Reset Filters
+            </button>
+
+            <button class="btn btn-navy" onclick="window.print()">
+                Print Report
+            </button>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="report-heading">
+            <h2>SULU STATE UNIVERSITY</h2>
+            <p>ROTC ATTENDANCE REPORT</p>
+            <p id="printDateRange"></p>
+        </div>
+
+        <h3>Attendance Summary</h3>
+
+        <div class="summary">
+            <div class="summary-card">
+                <p>Total Records</p>
+                <h2 id="totalRecords">0</h2>
+            </div>
+
+            <div class="summary-card">
+                <p>Present</p>
+                <h2 id="presentCount">0</h2>
+            </div>
+
+            <div class="summary-card">
+                <p>Late</p>
+                <h2 id="lateCount">0</h2>
+            </div>
+
+            <div class="summary-card">
+                <p>Absent</p>
+                <h2 id="absentCount">0</h2>
+            </div>
+        </div>
+    </section>
+
+    <section class="card">
+        <h3>Cadet Attendance Report</h3>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>Cadet Name</th>
+                        <th>Platoon</th>
+                        <th>Section</th>
+                        <th>Present</th>
+                        <th>Late</th>
+                        <th>Absent</th>
+                        <th>Total Records</th>
+                    </tr>
+                </thead>
+
+                <tbody id="reportTable"></tbody>
+            </table>
+        </div>
+
+        <p class="empty" id="emptyMessage" style="display:none;">
+            No attendance records found for the selected filters.
+        </p>
+    </section>
+
+    <section class="card">
+        <h3>Detailed Attendance Records</h3>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>Formation Date</th>
+                        <th>Cadet Name</th>
+                        <th>Platoon</th>
+                        <th>Section</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody id="detailTable"></tbody>
+            </table>
+        </div>
+
+        <p class="empty" id="detailEmpty" style="display:none;">
+            No detailed records available.
+        </p>
+    </section>
+
+    <div class="footer">
+        © 2026 Sulu State University ROTC Attendance System
+    </div>
+
+</main>
+
+<script>
+function checkLogin() {
+    if (localStorage.getItem("rotcLoggedIn") !== "true") {
+        window.location.href = "index.html";
+    }
+}
+
+function logout() {
+    localStorage.removeItem("rotcLoggedIn");
+    localStorage.removeItem("rotcRole");
+    window.location.href = "index.html";
+}
+
+function getData(key) {
+    try {
+        return JSON.parse(localStorage.getItem(key)) || [];
+    } catch (error) {
+        return [];
+    }
+}
+
+function loadPlatoons() {
+    const cadets = getData("rotcCadets");
+    const attendance = getData("rotcAttendance");
+    const select = document.getElementById("platoonFilter");
+
+    const platoons = new Set();
+
+    cadets.forEach(c => {
+        if (c.platoon) platoons.add(String(c.platoon));
+    });
+
+    attendance.forEach(a => {
+        if (a.platoon) platoons.add(String(a.platoon));
+    });
+
+    [...platoons].sort().forEach(platoon => {
+        const option = document.createElement("option");
+        option.value = platoon;
+        option.textContent = platoon;
+        select.appendChild(option);
+    });
+}
+
+function renderReport() {
+    const records = getData("rotcAttendance");
+
+    const from = document.getElementById("fromDate").value;
+    const to = document.getElementById("toDate").value;
+    const platoon = document.getElementById("platoonFilter").value;
+
+    const filtered = records.filter(record => {
+        const date = String(record.date || "");
+        const recordPlatoon = String(record.platoon || "");
+
+        return (!from || date >= from) &&
+               (!to || date <= to) &&
+               (!platoon || recordPlatoon === platoon);
+    });
+
+    const present = filtered.filter(r => r.status === "Present").length;
+    const late = filtered.filter(r => r.status === "Late").length;
+    const absent = filtered.filter(r => r.status === "Absent").length;
+
+    document.getElementById("totalRecords").textContent = filtered.length;
+    document.getElementById("presentCount").textContent = present;
+    document.getElementById("lateCount").textContent = late;
+    document.getElementById("absentCount").textContent = absent;
+
+    document.getElementById("printDateRange").textContent =
+        "Period: " + (from || "All Dates") + " to " + (to || "All Dates");
+
+    // Group records by cadet
+    const grouped = {};
+
+    filtered.forEach(record => {
+        const id = record.cadetId || record.name || "unknown";
+
+        if (!grouped[id]) {
+            grouped[id] = {
+                name: record.name || "Unknown",
+                platoon: record.platoon || "—",
+                section: record.section || "—",
+                present: 0,
+                late: 0,
+                absent: 0,
+                total: 0
+            };
+        }
+
+        grouped[id].total++;
+
+        if (record.status === "Present") grouped[id].present++;
+        if (record.status === "Late") grouped[id].late++;
+        if (record.status === "Absent") grouped[id].absent++;
+    });
+
+    const reportTable = document.getElementById("reportTable");
+    const detailTable = document.getElementById("detailTable");
+
+    reportTable.innerHTML = "";
+    detailTable.innerHTML = "";
+
+    const cadetRows = Object.values(grouped).sort((a, b) =>
+        a.name.localeCompare(b.name)
+    );
+
+    document.getElementById("emptyMessage").style.display =
+        cadetRows.length ? "none" : "block";
+
+    cadetRows.forEach((cadet, index) => {
+        const row = document.createElement("tr");
+
+        [
+            index + 1,
+            cadet.name,
+            cadet.platoon,
+            cadet.section,
+            cadet.present,
+            cadet.late,
+            cadet.absent,
+            cadet.total
+        ].forEach(value => {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.appendChild(cell);
+        });
+
+        reportTable.appendChild(row);
+    });
+
+    const sortedRecords = [...filtered].sort((a, b) =>
+        String(b.date || "").localeCompare(String(a.date || ""))
+    );
+
+    document.getElementById("detailEmpty").style.display =
+        sortedRecords.length ? "none" : "block";
+
+    sortedRecords.forEach((record, index) => {
+        const row = document.createElement("tr");
+
+        [
+            index + 1,
+            record.date || "—",
+            record.name || "Unknown",
+            record.platoon || "—",
+            record.section || "—"
+        ].forEach(value => {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.appendChild(cell);
+        });
+
+        const statusCell = document.createElement("td");
+        const badge = document.createElement("span");
+
+        const safeStatus = ["Present", "Late", "Absent"]
+            .includes(record.status) ? record.status : "Unknown";
+
+        badge.className = "status " + safeStatus;
+        badge.textContent = safeStatus;
+
+        statusCell.appendChild(badge);
+        row.appendChild(statusCell);
+
+        detailTable.appendChild(row);
+    });
+}
+
+function resetFilters() {
+    document.getElementById("fromDate").value = "";
+    document.getElementById("toDate").value = "";
+    document.getElementById("platoonFilter").value = "";
+
+    renderReport();
+}
+
+checkLogin();
+loadPlatoons();
+renderReport();
+</script>
+
+</body>
+      </html>
+      
