@@ -1,0 +1,313 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ROTC Attendance | SuluSU</title>
+<style>
+:root{
+ --navy:#061d40;--navy2:#092952;--gold:#f2bd42;
+ --bg:#eef3fa;--white:#fff;--text:#10294d;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:var(--bg);color:var(--text)}
+header{
+ background:var(--navy);color:white;padding:18px 22px;
+ display:flex;justify-content:space-between;align-items:center;
+ gap:12px;border-bottom:4px solid var(--gold)
+}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{
+ width:45px;height:45px;border:2px solid var(--gold);
+ border-radius:50%;display:grid;place-items:center;
+ color:var(--gold);font-size:12px;font-weight:bold
+}
+.brand h2{font-size:17px}
+.brand small{color:var(--gold)}
+button{border:0;border-radius:7px;padding:10px 15px;font-weight:bold;cursor:pointer}
+.logout,.primary{background:var(--gold);color:var(--navy)}
+.layout{display:flex;min-height:calc(100vh - 80px)}
+.sidebar{width:245px;background:var(--navy);padding:22px 12px;flex-shrink:0}
+.sidebar h3{color:var(--gold);padding:5px 12px 18px;font-size:14px}
+.sidebar a{
+ display:block;color:white;text-decoration:none;padding:14px 13px;
+ margin-bottom:7px;border-radius:7px;font-size:14px
+}
+.sidebar a:hover,.sidebar a.active{background:var(--gold);color:var(--navy);font-weight:bold}
+main{flex:1;padding:25px;min-width:0}
+.page-title{margin-bottom:22px}
+.page-title h1{color:var(--navy);font-size:25px;margin-bottom:7px}
+.page-title p{color:#63728a;font-size:14px}
+.panel{
+ background:white;padding:22px;border-radius:11px;
+ box-shadow:0 3px 12px #10294d12;margin-bottom:22px;
+ border-top:4px solid var(--gold)
+}
+.panel h2{color:var(--navy);font-size:18px;margin-bottom:17px}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label{display:block;font-size:13px;font-weight:bold;margin-bottom:7px}
+input,select{
+ width:100%;padding:12px;border:1px solid #ccd5e2;
+ border-radius:7px;background:white;font-size:14px
+}
+.search{margin-top:15px}
+.table-wrap{overflow-x:auto;margin-top:15px}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th{background:var(--navy);color:var(--gold);padding:13px 10px;text-align:left;font-size:13px}
+td{padding:12px 10px;border-bottom:1px solid #e3e8ef;font-size:14px}
+tr:hover td{background:#f7f9fc}
+.status{min-width:115px}
+.save-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.secondary{background:#e5eaf1;color:var(--navy)}
+.summary{
+ display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px
+}
+.summary-card{background:#f5f7fb;padding:15px;border-radius:8px;border-left:4px solid var(--gold)}
+.summary-card strong{display:block;font-size:25px;color:var(--navy);margin-top:6px}
+.message{font-size:13px;margin-top:12px}
+.success{color:#18834a}
+.error{color:#c62828}
+.empty{text-align:center;padding:25px;color:#718096}
+footer{background:var(--navy);color:white;text-align:center;padding:16px;font-size:12px;border-top:3px solid var(--gold)}
+@media(max-width:750px){
+ .layout{flex-direction:column}
+ .sidebar{width:100%;display:grid;grid-template-columns:repeat(2,1fr);gap:5px}
+ .sidebar h3{grid-column:1/-1}
+ .sidebar a{font-size:12px;padding:12px 8px;margin:0}
+ main{padding:16px}
+ .filters{grid-template-columns:1fr}
+ .summary{grid-template-columns:1fr}
+ .brand h2{font-size:14px}
+ .logo{width:38px;height:38px}
+ .panel{padding:16px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="brand">
+  <div class="logo">ROTC</div>
+  <div>
+   <h2>ROTC MANAGEMENT SYSTEM</h2>
+   <small>Sulu State University</small>
+  </div>
+ </div>
+ <button class="logout" onclick="logout()">Logout</button>
+</header>
+
+<div class="layout">
+<nav class="sidebar">
+ <h3>MAIN MENU</h3>
+ <a href="index.html">⌂ &nbsp; Dashboard</a>
+ <a href="cadets.html">♟ &nbsp; Cadet Management</a>
+ <a class="active" href="attendance.html">▦ &nbsp; Attendance</a>
+ <a href="face-verification.html">◎ &nbsp; Face Verification</a>
+ <a href="monthly-attendance.html">▥ &nbsp; Monthly Attendance</a>
+ <a href="history.html">◷ &nbsp; Attendance History</a>
+ <a href="reports.html">▤ &nbsp; Reports</a>
+</nav>
+
+<main>
+ <div class="page-title">
+  <h1>ROTC Attendance</h1>
+  <p>Record and manage cadet formation attendance.</p>
+ </div>
+
+ <section class="panel">
+  <h2>Formation Details</h2>
+  <div class="filters">
+   <div>
+    <label for="formationDate">Formation Date</label>
+    <input type="date" id="formationDate">
+   </div>
+   <div>
+    <label for="searchCadet">Search Cadet</label>
+    <input type="search" id="searchCadet" placeholder="Enter cadet name..." oninput="displayCadets()">
+   </div>
+  </div>
+ </section>
+
+ <section class="panel">
+  <h2>Cadet Attendance List</h2>
+  <div class="table-wrap">
+   <table>
+    <thead>
+     <tr>
+      <th>No.</th>
+      <th>Full Name</th>
+      <th>Platoon</th>
+      <th>Section</th>
+      <th>Attendance Status</th>
+     </tr>
+    </thead>
+    <tbody id="attendanceTable"></tbody>
+   </table>
+  </div>
+  <p id="emptyMessage" class="empty" style="display:none">No registered cadets found.</p>
+
+  <div class="save-row">
+   <button class="primary" onclick="saveAttendance()">Save Attendance</button>
+   <button class="secondary" onclick="loadAttendance()">Load Saved Attendance</button>
+  </div>
+  <p id="message" class="message"></p>
+
+  <div class="summary">
+   <div class="summary-card">Present<strong id="presentCount">0</strong></div>
+   <div class="summary-card">Late<strong id="lateCount">0</strong></div>
+   <div class="summary-card">Absent<strong id="absentCount">0</strong></div>
+  </div>
+ </section>
+</main>
+</div>
+
+<footer>© 2026 ROTC Management System | Sulu State University</footer>
+
+<script>
+if(localStorage.getItem("rotcLoggedIn")!=="true"){
+ window.location.href="index.html";
+}
+
+function localDateString(){
+ const d=new Date();
+ const year=d.getFullYear();
+ const month=String(d.getMonth()+1).padStart(2,"0");
+ const day=String(d.getDate()).padStart(2,"0");
+ return `${year}-${month}-${day}`;
+}
+
+const dateInput=document.getElementById("formationDate");
+dateInput.value=localDateString();
+dateInput.addEventListener("change",loadAttendance);
+
+function getCadets(){
+ return JSON.parse(localStorage.getItem("rotcCadets")||"[]");
+}
+function getRecords(){
+ return JSON.parse(localStorage.getItem("rotcAttendance")||"[]");
+}
+
+function displayCadets(){
+ const cadets=getCadets();
+ const date=dateInput.value;
+ const query=document.getElementById("searchCadet").value.toLowerCase();
+ const records=getRecords().filter(r=>r.date===date);
+ const tbody=document.getElementById("attendanceTable");
+
+ tbody.innerHTML="";
+ const filtered=cadets.filter(c=>
+  (c.name||"").toLowerCase().includes(query)||
+  (c.platoon||"").toLowerCase().includes(query)||
+  (c.section||"").toLowerCase().includes(query)
+ );
+
+ document.getElementById("emptyMessage").style.display=
+  filtered.length?"none":"block";
+
+ filtered.forEach((cadet,index)=>{
+  const saved=records.find(r=>String(r.cadetId)===String(cadet.id));
+  const tr=document.createElement("tr");
+
+  const values=[index+1,cadet.name,cadet.platoon,cadet.section];
+  values.forEach(value=>{
+   const td=document.createElement("td");
+   td.textContent=value??"";
+   tr.appendChild(td);
+  });
+
+  const statusTd=document.createElement("td");
+  const select=document.createElement("select");
+  select.className="status";
+  select.dataset.cadetId=cadet.id;
+
+  ["Present","Late","Absent"].forEach(status=>{
+   const option=document.createElement("option");
+   option.value=status;
+   option.textContent=status;
+   select.appendChild(option);
+  });
+
+  if(saved)select.value=saved.status;
+  else select.value="Absent";
+
+  select.addEventListener("change",updateSummary);
+  statusTd.appendChild(select);
+  tr.appendChild(statusTd);
+  tbody.appendChild(tr);
+ });
+
+ updateSummary();
+}
+
+function updateSummary(){
+ const selects=[...document.querySelectorAll(".status")];
+ document.getElementById("presentCount").textContent=
+  selects.filter(s=>s.value==="Present").length;
+ document.getElementById("lateCount").textContent=
+  selects.filter(s=>s.value==="Late").length;
+ document.getElementById("absentCount").textContent=
+  selects.filter(s=>s.value==="Absent").length;
+}
+
+function saveAttendance(){
+ const date=dateInput.value;
+ if(!date){
+  showMessage("Please select a formation date.","error");
+  return;
+ }
+
+ const cadets=getCadets();
+ let records=getRecords();
+ const selects=[...document.querySelectorAll(".status")];
+
+ selects.forEach(select=>{
+  const cadet=cadets.find(c=>String(c.id)===String(select.dataset.cadetId));
+  if(!cadet)return;
+
+  const record={
+   cadetId:cadet.id,
+   name:cadet.name,
+   platoon:cadet.platoon,
+   section:cadet.section,
+   date:date,
+   status:select.value
+  };
+
+  const existingIndex=records.findIndex(r=>
+   String(r.cadetId)===String(cadet.id)&&r.date===date
+  );
+
+  if(existingIndex>=0){
+   records[existingIndex]=record;
+  }else{
+   records.push(record);
+  }
+ });
+
+ localStorage.setItem("rotcAttendance",JSON.stringify(records));
+ showMessage("Attendance successfully saved for "+date+".","success");
+ updateSummary();
+}
+
+function loadAttendance(){
+ displayCadets();
+ showMessage("Attendance records loaded for the selected date.","success");
+}
+
+function showMessage(text,type){
+ const msg=document.getElementById("message");
+ msg.textContent=text;
+ msg.className="message "+type;
+}
+
+function logout(){
+ localStorage.removeItem("rotcLoggedIn");
+ localStorage.removeItem("rotcRole");
+ window.location.href="index.html";
+}
+
+displayCadets();
+</script>
+</body>
+</html>
